@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Daily View</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src=https://unpkg.com/alpinejs></script>
+</head>
+
+<body class="bg-sky-50 p-6"
+      x-data="{ create:false, edit:false, event:{} }">
+
+<header class="flex justify-between mb-4">
+  Daily View
+  <button class="bg-sky-600 text-white px-4 py-2 rounded-xl"
+          @click="create=true">
+    + Create Event
+  </button>
+</header>
+
+<nav class="mb-4 space-x-3">
+  Today
+  Tomorrow
+</nav>
+
+<section class="bg-white rounded-2xl p-4 shadow">
+  <h2 class="text-lg mb-3">Calendar</h2>
+
+  <div class="grid grid-cols-1 gap-2">
+    {% for e in events %}
+    <div class="flex justify-between bg-sky-50 p-3 rounded-xl">
+      <div>
+        <strong>{{ e[1] }}</strong><br>
+        {{ e[2][11:16] }}
+      </div>
+      <div class="space-x-2">
+        <button
+          class="text-sky-700"
+          @click="edit=true; event={id:{{e[0]}}, title:'{{e[1]}}', time:'{{e[2]}}'}">
+          Edit
+        </button>
+
+        <form action="/events/{{e[0]}}/delete" method="post" class="inline">
+          <input type="hidden" name="day" value="{{day}}">
+          <button class="text-red-600">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- CREATE MODAL -->
+<div x-show="create" class="fixed inset-0 bg-black/40 flex items-center justify-center">
+  <form method="post" action="/events" class="bg-white p-6 rounded-xl space-y-3">
+    <input type="hidden" name="day" value="{{day}}">
+    <input name="title" placeholder="Title" class="border p-2 w-full">
+    <input type="datetime-local" name="start_time" class="border p-2 w-full">
+    <button class="bg-sky-600 text-white px-4 py-2 rounded-xl">Create</button>
+    <button type="button" @click="create=false">Cancel</button>
+  </form>
+</div>
+
+<!-- EDIT MODAL -->
+<div x-show="edit" class="fixed inset-0 bg-black/40 flex items-center justify-center">
+  <form method="post"
+        :action="`/events/${event.id}/edit`"
+        class="bg-white p-6 rounded-xl space-y-3"bg-sky-600 text-white px-4 py-2 rounded-xl">Save</button>
+    <button type="button" @click="edit=false">Cancel</button>
+  </form>
+</div>
+
+</body>
+</html>

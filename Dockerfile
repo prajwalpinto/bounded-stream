@@ -1,8 +1,15 @@
-FROM python:3.9-slim
+FROM python:3.12-slim
 
 WORKDIR /app
-COPY compute.py /app/compute.py
 
-RUN chmod +x /app/compute.py
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-ENTRYPOINT ["python", "/app/compute.py"]
+COPY . .
+
+RUN mkdir -p data
+
+EXPOSE 8000
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+``
